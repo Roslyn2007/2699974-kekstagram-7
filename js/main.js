@@ -1,6 +1,8 @@
 import { generatePhotos } from './data.js';
 import { renderThumbnails } from './thumbnails.js';
+import { showBigPicture } from './big-picture.js';
 
 const similarPhotos = generatePhotos();
 
-renderThumbnails(similarPhotos);
+// Передаем showBigPicture как функцию, которая вызовется при клике на миниатюру
+renderThumbnails(similarPhotos, showBigPicture);
