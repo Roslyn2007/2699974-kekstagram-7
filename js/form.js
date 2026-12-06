@@ -1,3 +1,6 @@
+import { initScale } from './scale.js';
+import { resetEffects } from './effects.js';
+
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = document.querySelector('.img-upload__input');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
@@ -13,44 +16,43 @@ const pristine = new Pristine(uploadForm, {
 
 // Валидация хэштегов
 const validateHashtags = (value) => {
-  if (!value.trim()) {return true;} // Поле необязательное
+  if (!value.trim()) {
+    return true;
+  }
 
   const hashtags = value.toLowerCase().split(/\s+/);
 
-  if (hashtags.length > 5) {return false;} // Не более 5 хэштегов
+  if (hashtags.length > 5) {
+    return false;
+  }
 
   const uniqueHashtags = new Set(hashtags);
-  if (uniqueHashtags.size !== hashtags.length) {return false;} // Нет повторов
+  if (uniqueHashtags.size !== hashtags.length) {
+    return false;
+  }
 
-  const regex = /^#[a-zа-яё0-9]{1,19}$/i; // От 1 до 19 символов после #
+  const regex = /^#[a-zа-яё0-9]{1,19}$/i;
   return hashtags.every((tag) => regex.test(tag));
 };
 
-// Валидация комментария (не более 140 символов)
 const validateDescription = (value) => value.length <= 140;
 
-// Привязываем валидаторы
 pristine.addValidator(hashtagsInput, validateHashtags, 'Неправильно введены хэштеги');
 pristine.addValidator(descriptionInput, validateDescription, 'Комментарий не должен превышать 140 символов');
-
-// --- Логика открытия и закрытия формы ---
 
 const closeForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
 
-  // Сбрасываем форму, ошибки валидации и поле выбора файла
   uploadForm.reset();
   pristine.reset();
-  uploadInput.value = ''; // Важно для повторного выбора того же файла
+  uploadInput.value = '';
 
-  // Отключаем правило для линтера, так как функция объявлена ниже
   // eslint-disable-next-line no-use-before-define
   document.removeEventListener('keydown', onEscKeyDown);
 };
 
 const onEscKeyDown = (evt) => {
-  // Если фокус в полях ввода, Esc не закрывает окно
   if (evt.target === hashtagsInput || evt.target === descriptionInput) {
     return;
   }
@@ -60,23 +62,24 @@ const onEscKeyDown = (evt) => {
   }
 };
 
-// Открытие формы при выборе файла
 uploadInput.addEventListener('change', () => {
   if (uploadInput.files.length > 0) {
     uploadOverlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
     document.addEventListener('keydown', onEscKeyDown);
+
+    // Инициализируем масштаб и сбрасываем эффекты при каждом открытии
+    initScale();
+    resetEffects();
   }
 });
 
-// Закрытие по крестику
 cancelButton.addEventListener('click', closeForm);
 
-// Валидация при отправке
 uploadForm.addEventListener('submit', (evt) => {
   const isValid = pristine.validate();
 
   if (!isValid) {
-    evt.preventDefault(); // Блокируем отправку, если есть ошибки
+    evt.preventDefault();
   }
 });
