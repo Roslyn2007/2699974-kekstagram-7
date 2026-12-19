@@ -9,6 +9,7 @@ const scaleValue = document.querySelector('.scale__control--value');
 const imagePreview = document.querySelector('.img-upload__preview img');
 
 let currentScale = DEFAULT_SCALE;
+let isInitialized = false;
 
 const updateScale = (newScale) => {
   currentScale = newScale;
@@ -28,8 +29,15 @@ const onBiggerClick = () => {
   }
 };
 
+export const resetScale = () => {
+  updateScale(DEFAULT_SCALE);
+};
+
 export const initScale = () => {
-  updateScale(DEFAULT_SCALE); // Сбрасываем при каждом открытии
-  scaleSmaller.addEventListener('click', onSmallerClick);
-  scaleBigger.addEventListener('click', onBiggerClick);
+  updateScale(DEFAULT_SCALE);
+  if (!isInitialized) {
+    scaleSmaller.addEventListener('click', onSmallerClick);
+    scaleBigger.addEventListener('click', onBiggerClick);
+    isInitialized = true;
+  }
 };

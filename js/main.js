@@ -1,9 +1,13 @@
-import { generatePhotos } from './data.js';
 import { renderThumbnails } from './thumbnails.js';
 import { showBigPicture } from './big-picture.js';
+import { getData } from './api.js';
+import { showMessage } from './messages.js';
 import './form.js';
 
-const similarPhotos = generatePhotos();
-
-// Передаем showBigPicture как функцию, которая вызовется при клике на миниатюру
-renderThumbnails(similarPhotos, showBigPicture);
+getData()
+  .then((photos) => {
+    renderThumbnails(photos, showBigPicture);
+  })
+  .catch(() => {
+    showMessage('error');
+  });
