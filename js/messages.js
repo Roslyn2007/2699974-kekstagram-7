@@ -5,15 +5,16 @@ export const showMessage = (type) => {
 
   document.body.append(section);
 
+  const onEsc = (evt) => {
+    if (evt.key === 'Escape') {
+      section.remove();
+      document.removeEventListener('keydown', onEsc);
+    }
+  };
+
   const close = () => {
     section.remove();
     document.removeEventListener('keydown', onEsc);
-  };
-
-  const onEsc = (evt) => {
-    if (evt.key === 'Escape') {
-      close();
-    }
   };
 
   section.querySelector(`.${type}__button`).addEventListener('click', close);
