@@ -29,7 +29,7 @@ effectLevelContainer.classList.add('hidden');
 
 // Обработчик движения слайдера
 effectLevelSlider.noUiSlider.on('update', (values) => {
-  const value = values[0];
+  const value = Number(values[0]);
   effectLevelValue.value = value; // Записываем в скрытое поле
 
   if (currentEffect !== 'none') {

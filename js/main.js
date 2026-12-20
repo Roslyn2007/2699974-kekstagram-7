@@ -17,4 +17,8 @@ getData()
   .then(onPhotosLoad)
   .catch(() => {
     showMessage('error');
+    const errorElement = document.querySelector('.error');
+    if (errorElement) {
+      errorElement.classList.add('data-error');
+    }
   });
