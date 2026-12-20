@@ -3,6 +3,8 @@ import { resetEffects } from './effects.js';
 import { sendData } from './api.js';
 import { showMessage } from './messages.js';
 
+const DEFAULT_PREVIEW_SRC = 'img/upload-default-image.jpg';
+
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = document.querySelector('.img-upload__input');
 const uploadOverlay = document.querySelector('.img-upload__overlay');
@@ -11,6 +13,9 @@ const submitButton = uploadForm.querySelector('#upload-submit');
 const hashtagsInput = document.querySelector('.text__hashtags');
 const descriptionInput = document.querySelector('.text__description');
 const previewImg = document.querySelector('.img-upload__preview img');
+const effectPreviews = document.querySelectorAll('.effects__preview');
+
+let previewUrl = null;
 
 // Инициализация Pristine
 const pristine = new Pristine(uploadForm, {
@@ -49,6 +54,18 @@ pristine.addValidator(hashtagsInput, validateHashtagsDuplicates, 'Хэш-тег�
 pristine.addValidator(hashtagsInput, validateHashtagsFormat, 'Неправильно введён хэш-тег');
 pristine.addValidator(descriptionInput, validateDescription, 'Комментарий не должен превышать 140 символов');
 
+const resetPreview = () => {
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+
+  previewImg.src = DEFAULT_PREVIEW_SRC;
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
+};
+
 const closeForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -56,8 +73,8 @@ const closeForm = () => {
   uploadForm.reset();
   pristine.reset();
   uploadInput.value = '';
-  previewImg.src = 'img/upload-default-image.jpg';
 
+  resetPreview();
   resetScale();
   resetEffects();
 
@@ -76,16 +93,28 @@ const onEscKeyDown = (evt) => {
 };
 
 uploadInput.addEventListener('change', () => {
-  if (uploadInput.files.length > 0) {
-    previewImg.src = URL.createObjectURL(uploadInput.files[0]);
-
-    uploadOverlay.classList.remove('hidden');
-    document.body.classList.add('modal-open');
-    document.addEventListener('keydown', onEscKeyDown);
-
-    initScale();
-    resetEffects();
+  if (uploadInput.files.length === 0) {
+    return;
   }
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+  }
+
+  previewUrl = URL.createObjectURL(uploadInput.files[0]);
+
+  previewImg.src = previewUrl;
+
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url("${previewUrl}")`;
+  });
+
+  uploadOverlay.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  document.addEventListener('keydown', onEscKeyDown);
+
+  initScale();
+  resetEffects();
 });
 
 cancelButton.addEventListener('click', closeForm);
