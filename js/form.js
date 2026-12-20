@@ -17,13 +17,11 @@ const effectPreviews = document.querySelectorAll('.effects__preview');
 
 let previewUrl = null;
 
-// Инициализация Pristine
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
   errorTextParent: 'img-upload__field-wrapper',
 });
 
-// Валидация хэштегов (разные сообщения для разных ошибок, ТЗ 3.2)
 const validateHashtagsCount = (value) => {
   if (!value.trim()) {
     return true;
