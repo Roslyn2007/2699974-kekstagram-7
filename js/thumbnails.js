@@ -1,7 +1,6 @@
 const picturesContainer = document.querySelector('.pictures');
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 
-// Добавили аргумент onThumbnailClick
 const createThumbnail = (photo, onThumbnailClick) => {
   const thumbnail = pictureTemplate.cloneNode(true);
   const image = thumbnail.querySelector('.picture__img');
@@ -11,17 +10,19 @@ const createThumbnail = (photo, onThumbnailClick) => {
   thumbnail.querySelector('.picture__likes').textContent = photo.likes;
   thumbnail.querySelector('.picture__comments').textContent = photo.comments.length;
 
-  // Обработчик клика
   thumbnail.addEventListener('click', (evt) => {
-    evt.preventDefault(); // Отменяем стандартный переход по ссылке href="#"
-    onThumbnailClick(photo); // Передаем данные фото в колбэк
+    evt.preventDefault();
+    onThumbnailClick(photo);
   });
 
   return thumbnail;
 };
 
-// Добавили аргумент onThumbnailClick
 export const renderThumbnails = (photos, onThumbnailClick) => {
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => {
+    picture.remove();
+  });
+
   const fragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
