@@ -3,6 +3,8 @@ export const showMessage = (type) => {
   const fragment = template.content.cloneNode(true);
   const section = fragment.querySelector(`.${type}`);
 
+  section.style.zIndex = '100';
+
   document.body.append(section);
 
   const onEsc = (evt) => {

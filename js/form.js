@@ -85,6 +85,10 @@ const onEscKeyDown = (evt) => {
     return;
   }
 
+  if (document.querySelector('.error') || document.querySelector('.success')) {
+    return;
+  }
+
   if (evt.key === 'Escape') {
     closeForm();
   }
