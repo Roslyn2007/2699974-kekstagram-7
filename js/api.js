@@ -1,6 +1,6 @@
 const SERVER_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
 
-export const getData = () =>
+const getData = () =>
   fetch(`${SERVER_URL}/data`, { cache: 'no-store' })
     .then((response) => {
       if (!response.ok) {
@@ -9,7 +9,7 @@ export const getData = () =>
       return response.json();
     });
 
-export const sendData = (formData) =>
+const sendData = (formData) =>
   fetch(SERVER_URL, {
     method: 'POST',
     body: formData,
@@ -18,5 +18,7 @@ export const sendData = (formData) =>
       if (!response.ok) {
         throw new Error(`Ошибка отправки: ${response.status}`);
       }
-      return response.json();
+      return response;
     });
+
+export { getData, sendData };

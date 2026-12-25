@@ -8,13 +8,24 @@ const EFFECTS = {
 };
 
 const uploadForm = document.querySelector('.img-upload__form');
-const imagePreview = uploadForm.querySelector('.img-upload__preview img');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
 const effectLevelSlider = uploadForm.querySelector('.effect-level__slider');
 const effectLevelValue = uploadForm.querySelector('.effect-level__value');
 const effectLevelContainer = uploadForm.querySelector('.img-upload__effect-level');
 const effectsRadios = uploadForm.querySelectorAll('.effects__radio');
+const noneEffectRadio = uploadForm.querySelector('#effect-none');
 
-let currentEffect = 'none';
+let currentEffect = noneEffectRadio.value;
+
+const onSliderUpdate = (values) => {
+  const value = values[0];
+  effectLevelValue.value = value;
+
+  if (currentEffect !== 'none') {
+    const effect = EFFECTS[currentEffect];
+    previewImage.style.filter = `${effect.style}(${value}${effect.unit})`;
+  }
+};
 
 noUiSlider.create(effectLevelSlider, {
   range: { min: EFFECTS.none.min, max: EFFECTS.none.max },
@@ -24,16 +35,7 @@ noUiSlider.create(effectLevelSlider, {
 });
 
 effectLevelContainer.classList.add('hidden');
-
-effectLevelSlider.noUiSlider.on('update', (values) => {
-  const value = values[0];
-  effectLevelValue.value = value;
-
-  if (currentEffect !== 'none') {
-    const effect = EFFECTS[currentEffect];
-    imagePreview.style.filter = `${effect.style}(${value}${effect.unit})`;
-  }
-});
+effectLevelSlider.noUiSlider.on('update', onSliderUpdate);
 
 const updateEffect = (effectName) => {
   currentEffect = effectName;
@@ -41,7 +43,7 @@ const updateEffect = (effectName) => {
 
   if (effect.hidden) {
     effectLevelContainer.classList.add('hidden');
-    imagePreview.style.filter = '';
+    previewImage.style.filter = '';
   } else {
     effectLevelContainer.classList.remove('hidden');
     effectLevelSlider.noUiSlider.updateOptions({
@@ -52,13 +54,17 @@ const updateEffect = (effectName) => {
   }
 };
 
+const onEffectChange = (evt) => {
+  updateEffect(evt.target.value);
+};
+
 effectsRadios.forEach((radio) => {
-  radio.addEventListener('change', (evt) => {
-    updateEffect(evt.target.value);
-  });
+  radio.addEventListener('change', onEffectChange);
 });
 
-export const resetEffects = () => {
-  effectsRadios[0].checked = true;
-  updateEffect('none');
+const resetEffects = () => {
+  noneEffectRadio.checked = true;
+  updateEffect(noneEffectRadio.value);
 };
+
+export { resetEffects };

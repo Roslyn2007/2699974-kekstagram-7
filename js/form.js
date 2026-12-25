@@ -16,11 +16,11 @@ const cancelButton = uploadForm.querySelector('#upload-cancel');
 const submitButton = uploadForm.querySelector('#upload-submit');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
-const previewImg = uploadForm.querySelector('.img-upload__preview img');
+const previewImage = uploadForm.querySelector('.img-upload__preview img');
 const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
 
 let previewUrl = null;
-let onEscKeyDown = null;
+let onDocumentKeydown = null;
 
 const pristine = new Pristine(uploadForm, {
   classTo: 'img-upload__field-wrapper',
@@ -32,13 +32,13 @@ const getHashtags = (value) => value.trim().split(/\s+/).filter(Boolean);
 const validateHashtagsCount = (value) => getHashtags(value).length <= MAX_HASHTAGS;
 
 const validateHashtagsDuplicates = (value) => {
-  const hashtags = getHashtags(value).map((tag) => tag.toLowerCase());
+  const hashtags = getHashtags(value).map((hashtag) => hashtag.toLowerCase());
   return hashtags.length === new Set(hashtags).size;
 };
 
 const validateHashtagsFormat = (value) => {
   const regex = new RegExp(`^#[a-zа-яё0-9]{1,${MAX_HASHTAG_LENGTH - 1}}$`, 'i');
-  return getHashtags(value).every((tag) => regex.test(tag));
+  return getHashtags(value).every((hashtag) => regex.test(hashtag));
 };
 
 const validateDescription = (value) => value.length <= MAX_COMMENT_LENGTH;
@@ -48,19 +48,23 @@ pristine.addValidator(hashtagsInput, validateHashtagsDuplicates, 'Хэш-тег�
 pristine.addValidator(hashtagsInput, validateHashtagsFormat, 'Неправильно введён хэш-тег');
 pristine.addValidator(descriptionInput, validateDescription, 'Комментарий не должен превышать 140 символов');
 
-const resetPreview = () => {
+const revokePreviewUrl = () => {
   if (previewUrl) {
     URL.revokeObjectURL(previewUrl);
     previewUrl = null;
   }
+};
 
-  previewImg.src = DEFAULT_PREVIEW_SRC;
+const resetPreview = () => {
+  revokePreviewUrl();
+
+  previewImage.src = DEFAULT_PREVIEW_SRC;
   effectPreviews.forEach((preview) => {
     preview.style.backgroundImage = '';
   });
 };
 
-const closeForm = () => {
+const closeUploadForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
 
@@ -72,10 +76,10 @@ const closeForm = () => {
   resetScale();
   resetEffects();
 
-  document.removeEventListener('keydown', onEscKeyDown);
+  document.removeEventListener('keydown', onDocumentKeydown);
 };
 
-onEscKeyDown = (evt) => {
+onDocumentKeydown = (evt) => {
   if (evt.target === hashtagsInput || evt.target === descriptionInput) {
     return;
   }
@@ -85,7 +89,7 @@ onEscKeyDown = (evt) => {
   }
 
   if (isEscapeKey(evt)) {
-    closeForm();
+    closeUploadForm();
   }
 };
 
@@ -94,13 +98,11 @@ const onUploadInputChange = () => {
     return;
   }
 
-  if (previewUrl) {
-    URL.revokeObjectURL(previewUrl);
-  }
+  revokePreviewUrl();
 
   previewUrl = URL.createObjectURL(uploadInput.files[0]);
 
-  previewImg.src = previewUrl;
+  previewImage.src = previewUrl;
 
   effectPreviews.forEach((preview) => {
     preview.style.backgroundImage = `url("${previewUrl}")`;
@@ -108,7 +110,7 @@ const onUploadInputChange = () => {
 
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
-  document.addEventListener('keydown', onEscKeyDown);
+  document.addEventListener('keydown', onDocumentKeydown);
 
   initScale();
   resetEffects();
@@ -116,7 +118,7 @@ const onUploadInputChange = () => {
 
 const onCancelButtonClick = (evt) => {
   evt.preventDefault();
-  closeForm();
+  closeUploadForm();
 };
 
 const onFormSubmit = (evt) => {
@@ -132,7 +134,7 @@ const onFormSubmit = (evt) => {
 
   sendData(formData)
     .then(() => {
-      closeForm();
+      closeUploadForm();
       showMessage('success');
     })
     .catch(() => {

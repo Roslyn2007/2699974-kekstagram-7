@@ -1,9 +1,14 @@
 import { isEscapeKey } from './util.js';
 
-let activeMessage = null;
-let onEscKeydown = null;
+const messageTemplates = {
+  success: document.querySelector('#success'),
+  error: document.querySelector('#error'),
+};
 
-export const isMessageVisible = () => activeMessage !== null;
+let activeMessage = null;
+let onDocumentKeydown = null;
+
+const isMessageVisible = () => activeMessage !== null;
 
 const closeMessage = () => {
   if (!activeMessage) {
@@ -12,7 +17,7 @@ const closeMessage = () => {
 
   activeMessage.remove();
   activeMessage = null;
-  document.removeEventListener('keydown', onEscKeydown);
+  document.removeEventListener('keydown', onDocumentKeydown);
 };
 
 const onMessageClick = (evt) => {
@@ -24,20 +29,22 @@ const onMessageClick = (evt) => {
   }
 };
 
-onEscKeydown = (evt) => {
+onDocumentKeydown = (evt) => {
   if (isEscapeKey(evt)) {
     closeMessage();
   }
 };
 
-export const showMessage = (type) => {
-  const template = document.querySelector(`#${type}`);
+const showMessage = (type) => {
+  const template = messageTemplates[type];
   const fragment = template.content.cloneNode(true);
-  const section = fragment.querySelector(`.${type}`);
+  const message = fragment.firstElementChild;
 
-  activeMessage = section;
-  document.body.append(section);
+  activeMessage = message;
+  document.body.append(message);
 
-  section.addEventListener('click', onMessageClick);
-  document.addEventListener('keydown', onEscKeydown);
+  message.addEventListener('click', onMessageClick);
+  document.addEventListener('keydown', onDocumentKeydown);
 };
+
+export { isMessageVisible, showMessage };
