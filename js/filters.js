@@ -16,7 +16,7 @@ const Filter = {
 };
 
 let activeFilter = Filter.DEFAULT;
-let photosData = [];
+let photosData = null;
 
 const sortByComments = (photos) =>
   [...photos].sort((a, b) => b.comments.length - a.comments.length);
@@ -35,6 +35,11 @@ const getFilteredPhotos = (filter) => {
 
 export const showFilters = () => {
   filtersContainer.classList.remove('img-filters--inactive');
+};
+
+export const setFilterData = (photos) => {
+  photosData = photos;
+  return getFilteredPhotos(activeFilter);
 };
 
 export const initFilters = (photos, onFilterChange) => {
@@ -62,7 +67,9 @@ export const initFilters = (photos, onFilterChange) => {
       );
     });
 
-    updatePhotos();
+    if (photosData !== null) {
+      updatePhotos();
+    }
   };
 
   defaultButton.addEventListener('click', onButtonClick);

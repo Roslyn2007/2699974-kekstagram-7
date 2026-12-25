@@ -7,11 +7,12 @@ const EFFECTS = {
   heat: { min: 1, max: 3, step: 0.1, start: 3, unit: '', style: 'brightness', hidden: false },
 };
 
-const imagePreview = document.querySelector('.img-upload__preview img');
-const effectLevelSlider = document.querySelector('.effect-level__slider');
-const effectLevelValue = document.querySelector('.effect-level__value');
-const effectLevelContainer = document.querySelector('.img-upload__effect-level');
-const effectsRadios = document.querySelectorAll('.effects__radio');
+const uploadForm = document.querySelector('.img-upload__form');
+const imagePreview = uploadForm.querySelector('.img-upload__preview img');
+const effectLevelSlider = uploadForm.querySelector('.effect-level__slider');
+const effectLevelValue = uploadForm.querySelector('.effect-level__value');
+const effectLevelContainer = uploadForm.querySelector('.img-upload__effect-level');
+const effectsRadios = uploadForm.querySelectorAll('.effects__radio');
 
 let currentEffect = 'none';
 

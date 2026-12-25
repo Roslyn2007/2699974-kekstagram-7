@@ -26,3 +26,5 @@ export const shuffleArray = (array) => {
 
   return shuffled;
 };
+
+export const isEscapeKey = (evt) => evt.key === 'Escape';

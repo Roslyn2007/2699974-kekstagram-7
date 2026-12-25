@@ -1,3 +1,5 @@
+import { isEscapeKey } from './util.js';
+
 const bigPicture = document.querySelector('.big-picture');
 const bigPictureImg = bigPicture.querySelector('.big-picture__img img');
 const likesCount = bigPicture.querySelector('.likes-count');
@@ -7,11 +9,13 @@ const socialCommentCount = bigPicture.querySelector('.social__comment-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const cancelButton = bigPicture.querySelector('.big-picture__cancel');
 
-const COMMENTS_STEP = 5; // Количество комментариев для одной загрузки
+const COMMENTS_STEP = 5;
+const COMMENT_AVATAR_SIZE = 35;
+
 let currentPhoto = null;
 let renderedCommentsCount = 0;
+let onDocumentKeydown = null;
 
-// Функция создания одного комментария (по разметке из ТЗ)
 const createCommentElement = (comment) => {
   const li = document.createElement('li');
   li.classList.add('social__comment');
@@ -20,8 +24,8 @@ const createCommentElement = (comment) => {
   img.classList.add('social__picture');
   img.src = comment.avatar;
   img.alt = comment.name;
-  img.width = 35;
-  img.height = 35;
+  img.width = COMMENT_AVATAR_SIZE;
+  img.height = COMMENT_AVATAR_SIZE;
 
   const p = document.createElement('p');
   p.classList.add('social__text');
@@ -31,15 +35,12 @@ const createCommentElement = (comment) => {
   return li;
 };
 
-// Обновление текста счетчика (например, "5 из 12 комментариев")
 const updateCommentCounter = () => {
   socialCommentCount.innerHTML = `${renderedCommentsCount} из <span class="comments-count">${currentPhoto.comments.length}</span> комментариев`;
 };
 
-// Отрисовка следующих 5 комментариев
 const renderNextComments = () => {
   const fragment = document.createDocumentFragment();
-  // Берем следующую порцию из массива
   const nextComments = currentPhoto.comments.slice(renderedCommentsCount, renderedCommentsCount + COMMENTS_STEP);
 
   nextComments.forEach((comment) => {
@@ -51,7 +52,6 @@ const renderNextComments = () => {
 
   updateCommentCounter();
 
-  // Если показали все комментарии, прячем кнопку "Загрузить еще"
   if (renderedCommentsCount >= currentPhoto.comments.length) {
     commentsLoader.classList.add('hidden');
   }
@@ -65,51 +65,43 @@ const closeBigPicture = () => {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
 
-  // Снимаем обработчики, чтобы не копились
-  // eslint-disable-next-line no-use-before-define
-  document.removeEventListener('keydown', onEscKeyDown);
   cancelButton.removeEventListener('click', closeBigPicture);
   commentsLoader.removeEventListener('click', onLoadMoreClick);
+  document.removeEventListener('keydown', onDocumentKeydown);
+  onDocumentKeydown = null;
 };
 
-const onEscKeyDown = (evt) => {
-  if (evt.key === 'Escape') {
-    closeBigPicture();
-  }
-};
-
-export const showBigPicture = (photo) => {
+const showBigPicture = (photo) => {
   currentPhoto = photo;
   renderedCommentsCount = 0;
 
-  // Заполняем данные
   bigPictureImg.src = photo.url;
   bigPictureImg.alt = photo.description;
   likesCount.textContent = photo.likes;
   socialCaption.textContent = photo.description;
 
-  // Очищаем старые комментарии
   socialComments.innerHTML = '';
-
-  // Показываем счетчик и кнопку загрузки (убираем hidden)
   socialCommentCount.classList.remove('hidden');
 
-  // Если комментариев нет, кнопку сразу прячем
   if (photo.comments.length === 0) {
     commentsLoader.classList.add('hidden');
   } else {
     commentsLoader.classList.remove('hidden');
   }
 
-  // Отрисовываем первую порцию комментариев (первые 5)
   renderNextComments();
 
-  // Показываем окно и блокируем скролл
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
 
-  // Вешаем обработчики
-  document.addEventListener('keydown', onEscKeyDown);
+  onDocumentKeydown = (evt) => {
+    if (isEscapeKey(evt) && !bigPicture.classList.contains('hidden')) {
+      closeBigPicture();
+    }
+  };
+  document.addEventListener('keydown', onDocumentKeydown);
   cancelButton.addEventListener('click', closeBigPicture);
   commentsLoader.addEventListener('click', onLoadMoreClick);
 };
+
+export { showBigPicture };
